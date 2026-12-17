@@ -66,10 +66,15 @@ export async function GET(req: NextRequest) {
 
   sql += ` ORDER BY distance_m ASC LIMIT 100`
 
-  const rows = await sequelize.query(sql, {
-    replacements,
-    type: QueryTypes.SELECT,
-  })
+  let rows
+  try {
+    rows = await sequelize.query(sql, {
+      replacements,
+      type: QueryTypes.SELECT,
+    })
+  } catch (err) {
+    return NextResponse.json({ error: 'database error' }, { status: 500 })
+  }
 
   const results = rows.map((row: any) => ({
     id: row.id,

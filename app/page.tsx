@@ -203,6 +203,17 @@ export default function Home() {
           <section style={{ padding: '16px' }}>
             <h2 style={{ margin: '0 0 8px', fontSize: '0.95rem' }}>Results ({atms.length})</h2>
             {loading && <div style={{ fontSize: '0.85rem', color: '#6b7280' }}>Loading…</div>}
+            {error && !loading && (
+              <div style={{ padding: '12px', borderRadius: '6px', background: '#fee2e2', color: '#991b1b', fontSize: '0.85rem', marginBottom: '10px' }}>
+                {error}
+                <button
+                  onClick={() => { setError(null); fetchAtms() }}
+                  style={{ marginLeft: '10px', background: '#dc2626', color: '#fff', border: 'none', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem' }}
+                >
+                  Retry
+                </button>
+              </div>
+            )}
             {atms.map((atm) => (
               <div
                 key={atm.id}
@@ -230,7 +241,11 @@ export default function Home() {
                 </div>
               </div>
             ))}
-            {atms.length === 0 && !loading && <div style={{ fontSize: '0.85rem', color: '#6b7280' }}>No ATMs found.</div>}
+            {atms.length === 0 && !loading && !error && (
+              <div style={{ fontSize: '0.85rem', color: '#6b7280', padding: '12px', borderRadius: '6px', background: '#f3f4f6' }}>
+                No ATMs found in this radius. Try widening the radius or changing filters.
+              </div>
+            )}
           </section>
         </aside>
 
