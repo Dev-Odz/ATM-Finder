@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { Op } from 'sequelize'
-import { sequelize } from '@/lib/db'
-import { Atm } from '@/models/Atm'
-import { Report } from '@/models/Report'
+import { getModels } from '@/models'
 
 const COOLDOWN_MINUTES = 10
 
@@ -17,11 +15,13 @@ export async function GET(
   _req: NextRequest,
   { params }: { params: { atmId: string } },
 ) {
+  const { Atm } = getModels()
   const atm = await Atm.findByPk(Number(params.atmId))
   if (!atm) {
     return NextResponse.json({ error: 'ATM not found' }, { status: 404 })
   }
 
+  const { Report } = getModels()
   const reports = await Report.findAll({
     where: { atmId: Number(params.atmId) },
     order: [['created_at', 'DESC']],
@@ -35,6 +35,7 @@ export async function POST(
   req: NextRequest,
   { params }: { params: { atmId: string } },
 ) {
+  const { Atm } = getModels()
   const atm = await Atm.findByPk(Number(params.atmId))
   if (!atm) {
     return NextResponse.json({ error: 'ATM not found' }, { status: 404 })
@@ -46,6 +47,7 @@ export async function POST(
   }
   const { status, note, reporterHash } = parsed.data
 
+  const { Report } = getModels()
   const recent = await Report.findOne({
     where: {
       atmId: Number(params.atmId),

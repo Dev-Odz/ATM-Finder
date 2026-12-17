@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { QueryTypes } from 'sequelize'
-import { sequelize } from '@/lib/db'
-import { Atm } from '@/models/Atm'
-import { Report } from '@/models/Report'
+import { getModels } from '@/models'
 
 const STATUS_WINDOW_HOURS = 6
+const POINT_SRID = 4326
 
 const querySchema = z.object({
   lat: z.coerce.number().min(-90).max(90),
@@ -17,8 +16,6 @@ const querySchema = z.object({
   status: z.enum(['HAS_CASH', 'OUT_OF_CASH', 'OFFLINE']).optional(),
 })
 
-const POINT_SRID = 4326
-
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const parsed = querySchema.safeParse(Object.fromEntries(searchParams))
@@ -26,6 +23,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'invalid query' }, { status: 400 })
   }
   const { lat, lng, radius, bank, network, is24h, status } = parsed.data
+  const { sequelize } = getModels()
 
   const point = `ST_SetSRID(ST_MakePoint(${lng}, ${lat}), ${POINT_SRID})::geography`
 

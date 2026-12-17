@@ -1,11 +1,13 @@
-import { sequelize, connectDb, closeDb } from '../lib/db'
-import { Atm } from '../models/Atm'
+import { getSequelize, connectDb, closeDb } from '../lib/db'
+import { createAtmModel } from '../models/Atm'
 
 const OVERPASS_URL = process.env.OVERPASS_URL ?? 'https://overpass-api.de/api/interpreter'
 // Default bbox: London, UK (south, west, north, east)
 const BBOX = process.env.BBOX ?? '51.37,-0.45,51.62,0.33'
 
 async function main() {
+  const sequelize = getSequelize()
+  const Atm = createAtmModel(sequelize)
   await connectDb()
 
   const [south, west, north, east] = BBOX.split(',').map(Number)
